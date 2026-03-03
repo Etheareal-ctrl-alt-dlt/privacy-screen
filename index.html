@@ -4,508 +4,427 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrivacyScreen">
 <title>Privacy Screen</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap');
-
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #0a0a0f;
-    --surface: #13131a;
-    --border: #2a2a3a;
-    --accent: #ff4d2e;
-    --accent2: #ff8c6b;
-    --text: #e8e8f0;
-    --muted: #666680;
-    --green: #39ff7a;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --text: #000000;
+    --subtext: #3c3c43;
+    --muted: #8e8e93;
+    --blue: #007aff;
+    --green: #34c759;
+    --red: #ff3b30;
+    --separator: rgba(60,60,67,0.12);
   }
-
   html, body {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
+    min-height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Syne', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
 
-  /* ── PRIVACY OVERLAY ── */
+  /* OVERLAY */
   #privacy-overlay {
-    position: fixed;
-    inset: 0;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 9999;
-    transition: opacity 0.08s linear;
+    position: fixed; inset: 0;
+    background: #000; opacity: 0;
+    pointer-events: none; z-index: 9999;
+    transition: opacity 0.04s linear;
+    will-change: opacity;
   }
 
-  /* ── MAIN LAYOUT ── */
   #app {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    padding: env(safe-area-inset-top, 20px) 0 env(safe-area-inset-bottom, 20px);
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top, 50px);
+    padding-bottom: env(safe-area-inset-bottom, 34px);
   }
 
-  /* ── HEADER ── */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 24px 14px;
-    border-bottom: 1px solid var(--border);
+  /* NAV */
+  .nav {
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 20px 10px; position: relative;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .nav-back {
+    position: absolute; left: 16px;
+    font-size: 17px; color: var(--blue);
+    display: flex; align-items: center; gap: 3px;
+    text-decoration: none; cursor: default;
+  }
+  .nav-back svg { width: 9px; height: 15px; }
+
+  /* SECTIONS */
+  .section { margin: 24px 16px 0; }
+  .section-label {
+    font-size: 13px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 0 4px; margin-bottom: 8px;
+  }
+  .section-footer {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.5; padding: 8px 4px 0;
   }
 
-  .logo {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .status-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
-    transition: background 0.4s;
-  }
-  .status-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); }
-
-  /* ── CONTENT AREA ── */
-  #content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    gap: 32px;
-  }
-
-  /* ── LOCK ICON ── */
-  .lock-ring {
-    position: relative;
-    width: 100px; height: 100px;
-  }
-  .lock-ring svg {
-    width: 100%; height: 100%;
-  }
-  .lock-ring .ring-track {
-    fill: none;
-    stroke: var(--border);
-    stroke-width: 2;
-  }
-  .lock-ring .ring-progress {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 283;
-    stroke-dashoffset: 283;
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
-    transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
-  }
-  .lock-ring .ring-progress.safe { stroke: var(--green); }
-  .lock-icon {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-  }
-
-  /* ── LABEL ── */
-  .label-block {
-    text-align: center;
-  }
-  .label-block h1 {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-bottom: 6px;
-  }
-  .label-block p {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
-    max-width: 260px;
-    margin: 0 auto;
-  }
-
-  /* ── DATA GRID ── */
-  .data-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    width: 100%;
-    max-width: 340px;
-  }
-
-  .data-cell {
-    background: var(--surface);
-    border: 1px solid var(--border);
+  /* CARD */
+  .card {
+    background: var(--card);
     border-radius: 12px;
-    padding: 12px 10px;
-    text-align: center;
-  }
-
-  .data-cell .cell-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .data-cell .cell-value {
-    font-family: 'DM Mono', monospace;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text);
-    transition: color 0.3s;
-  }
-
-  .data-cell .cell-value.alert { color: var(--accent); }
-  .data-cell .cell-value.safe  { color: var(--green); }
-
-  /* ── DARKNESS BAR ── */
-  .darkness-bar-wrap {
-    width: 100%;
-    max-width: 340px;
-  }
-  .darkness-bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    margin-bottom: 8px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .darkness-bar-track {
-    height: 6px;
-    background: var(--border);
-    border-radius: 99px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
     overflow: hidden;
   }
-  .darkness-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--green), var(--accent2), var(--accent));
-    border-radius: 99px;
-    width: 0%;
-    transition: width 0.08s linear;
-  }
 
-  /* ── BUTTON ── */
-  #toggle-btn {
-    width: 100%;
-    max-width: 340px;
-    padding: 16px;
-    border-radius: 14px;
-    border: none;
-    font-family: 'Syne', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: all 0.2s;
-    background: var(--accent);
-    color: #fff;
-  }
-  #toggle-btn:active { transform: scale(0.97); }
-  #toggle-btn.running {
-    background: var(--surface);
-    color: var(--accent);
-    border: 1px solid var(--accent);
-  }
-
-  /* ── PERMISSION SCREEN ── */
-  #permission-screen {
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 32px;
-    text-align: center;
-    z-index: 100;
-    gap: 20px;
-  }
-  #permission-screen h2 {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  #permission-screen p {
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.7;
-    max-width: 280px;
-  }
-  #permission-screen .perm-icon { font-size: 56px; }
-  #grant-btn {
-    margin-top: 10px;
-    padding: 16px 36px;
-    border-radius: 14px;
-    border: none;
-    background: var(--accent);
-    color: #fff;
-    font-family: 'Syne', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    letter-spacing: 0.04em;
-  }
-  #grant-btn:active { transform: scale(0.97); }
-
-  .hidden { display: none !important; }
-
-  /* ── SETTINGS ROW ── */
-  .settings-row {
-    width: 100%;
-    max-width: 340px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--surface);
-    border: 1px solid var(--border);
+  /* PREVIEW */
+  .preview-card {
+    background: var(--card);
     border-radius: 12px;
-    padding: 12px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    padding: 28px 20px 24px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 8px;
   }
-  .settings-row label {
-    font-size: 13px;
-    color: var(--muted);
+  .p-icon {
+    width: 64px; height: 64px;
+    background: var(--blue);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px;
+    box-shadow: 0 4px 16px rgba(0,122,255,0.28);
   }
-  .settings-row input[type=range] {
-    width: 120px;
-    accent-color: var(--accent);
+  .p-icon svg { width: 32px; height: 32px; fill: white; }
+  .p-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+  .p-sub { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 260px; }
+
+  /* ROW */
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px; min-height: 44px; position: relative;
   }
+  .row + .row::before {
+    content: ''; position: absolute;
+    top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .row-label { font-size: 17px; }
+
+  /* iOS TOGGLE */
+  .ios-toggle { position: relative; width: 51px; height: 31px; flex-shrink: 0; cursor: pointer; }
+  .ios-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .ios-track {
+    position: absolute; inset: 0;
+    background: #e5e5ea; border-radius: 99px;
+    transition: background 0.22s ease;
+  }
+  .ios-toggle input:checked + .ios-track { background: var(--green); }
+  .ios-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 27px; height: 27px;
+    background: white; border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.22), 0 0 0 0.5px rgba(0,0,0,0.06);
+    transition: transform 0.22s ease;
+    pointer-events: none;
+  }
+  .ios-toggle input:checked ~ .ios-thumb { transform: translateX(20px); }
+
+  /* SLIDER */
+  .slider-row { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; }
+  .slider-head span { font-size: 17px; }
+  .sens-badge {
+    font-size: 13px; font-weight: 600;
+    color: var(--blue); background: rgba(0,122,255,0.1);
+    padding: 3px 10px; border-radius: 99px;
+  }
+  input[type=range].ios-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 99px;
+    background: linear-gradient(to right, var(--blue) var(--pct,50%), #d1d1d6 var(--pct,50%));
+    outline: none;
+  }
+  input[type=range].ios-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18), 0 0 0 0.5px rgba(0,0,0,0.06);
+    cursor: pointer;
+  }
+  .slider-ends {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.02em;
+    margin-top: -4px;
+  }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stat-cell { padding: 14px 10px; text-align: center; position: relative; }
+  .stat-cell + .stat-cell::before {
+    content: ''; position: absolute;
+    left: 0; top: 12%; bottom: 12%;
+    width: 0.5px; background: var(--separator);
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .stat-val {
+    font-size: 19px; font-weight: 600; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s;
+  }
+  .stat-val.good { color: var(--green); }
+  .stat-val.warn { color: var(--red); }
+
+  /* DARKNESS BAR */
+  .dark-row { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .dark-row::before {
+    content: ''; position: absolute;
+    top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .dark-head { display: flex; justify-content: space-between; }
+  .dark-head .lbl { font-size: 15px; color: var(--subtext); }
+  .dark-head .val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dark-track { height: 6px; background: #e5e5ea; border-radius: 99px; overflow: hidden; }
+  .dark-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--green), #ffcc00 50%, var(--red));
+    background-size: 200% 100%;
+    background-position: 0% 0%;
+    border-radius: 99px;
+    transition: width 0.04s linear;
+  }
+
+  /* PERMISSION */
+  #perm-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 32px; text-align: center; z-index: 200; gap: 12px;
+  }
+  .perm-icon {
+    width: 88px; height: 88px;
+    background: var(--blue); border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    box-shadow: 0 8px 28px rgba(0,122,255,0.32);
+  }
+  .perm-icon svg { width: 44px; height: 44px; fill: white; }
+  #perm-screen h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+  #perm-screen p { font-size: 15px; color: var(--muted); line-height: 1.6; max-width: 280px; }
+  #grant-btn {
+    margin-top: 16px; width: 100%; max-width: 320px;
+    padding: 16px; border-radius: 14px; border: none;
+    background: var(--blue); color: white;
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    cursor: pointer; letter-spacing: -0.01em;
+    box-shadow: 0 4px 18px rgba(0,122,255,0.35);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  #grant-btn:active { opacity: 0.8; transform: scale(0.98); }
+
+  .dimmed { opacity: 0.4; pointer-events: none; transition: opacity 0.3s; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<!-- Permission gate (iOS requires user gesture) -->
-<div id="permission-screen">
-  <div class="perm-icon">🔒</div>
-  <h2>Privacy Screen</h2>
-  <p>This app uses your device's gyroscope to darken the screen when viewed at an angle — keeping your content private from prying eyes.</p>
-  <p style="font-size:12px; color: var(--muted);">Tap below to grant motion sensor access.</p>
-  <button id="grant-btn">Enable Gyroscope</button>
-</div>
-
-<!-- Privacy blackout overlay -->
 <div id="privacy-overlay"></div>
 
-<!-- Main app -->
-<div id="app">
-  <header>
-    <span class="logo">PrivacyScreen</span>
-    <div class="status-dot" id="status-dot"></div>
-  </header>
-
-  <div id="content">
-    <!-- Ring + Lock -->
-    <div class="lock-ring">
-      <svg viewBox="0 0 100 100">
-        <circle class="ring-track" cx="50" cy="50" r="45"/>
-        <circle class="ring-progress" id="ring-progress" cx="50" cy="50" r="45"/>
-      </svg>
-      <div class="lock-icon" id="lock-icon">🔓</div>
-    </div>
-
-    <!-- Label -->
-    <div class="label-block">
-      <h1 id="status-label">Standby</h1>
-      <p>Tilt your phone away from you to activate the privacy blackout.</p>
-    </div>
-
-    <!-- Data grid -->
-    <div class="data-grid">
-      <div class="data-cell">
-        <div class="cell-label">Pitch</div>
-        <div class="cell-value" id="val-pitch">—</div>
-      </div>
-      <div class="data-cell">
-        <div class="cell-label">Roll</div>
-        <div class="cell-value" id="val-roll">—</div>
-      </div>
-      <div class="data-cell">
-        <div class="cell-label">Dark</div>
-        <div class="cell-value" id="val-dark">0%</div>
-      </div>
-    </div>
-
-    <!-- Darkness bar -->
-    <div class="darkness-bar-wrap">
-      <div class="darkness-bar-label">
-        <span>Visibility</span>
-        <span id="bar-pct">100%</span>
-      </div>
-      <div class="darkness-bar-track">
-        <div class="darkness-bar-fill" id="darkness-fill"></div>
-      </div>
-    </div>
-
-    <!-- Sensitivity slider -->
-    <div class="settings-row">
-      <label>Sensitivity</label>
-      <input type="range" id="sensitivity" min="1" max="10" value="5">
-    </div>
-
-    <!-- Toggle button -->
-    <button id="toggle-btn">▶ Start Demo</button>
+<!-- Permission -->
+<div id="perm-screen">
+  <div class="perm-icon">
+    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
   </div>
+  <h2>Privacy Screen</h2>
+  <p>Uses your gyroscope to automatically dim the screen when someone views it from an angle.</p>
+  <button id="grant-btn">Allow Motion Access</button>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="nav">
+    <a class="nav-back" href="#">
+      <svg viewBox="0 0 9 15" fill="none"><path d="M8 1L1 7.5L8 14" stroke="#007aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Settings
+    </a>
+    <span class="nav-title">Privacy Screen</span>
+  </div>
+
+  <!-- Preview -->
+  <div class="section">
+    <div class="preview-card">
+      <div class="p-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      </div>
+      <div class="p-title">Confidential</div>
+      <div class="p-sub">This content is only visible when you look directly at your phone.</div>
+    </div>
+  </div>
+
+  <!-- Toggle -->
+  <div class="section">
+    <div class="card">
+      <div class="row">
+        <span class="row-label">Enable Privacy Screen</span>
+        <label class="ios-toggle">
+          <input type="checkbox" id="main-toggle">
+          <div class="ios-track"></div>
+          <div class="ios-thumb"></div>
+        </label>
+      </div>
+    </div>
+    <div class="section-footer">When enabled, the screen dims automatically when you look away or tilt your device.</div>
+  </div>
+
+  <!-- Sensitivity (dimmed until enabled) -->
+  <div class="section dimmed" id="controls">
+    <div class="card">
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>Sensitivity</span>
+          <span class="sens-badge" id="sens-label">Medium</span>
+        </div>
+        <input type="range" class="ios-slider" id="sensitivity" min="1" max="10" value="5">
+        <div class="slider-ends"><span>Subtle</span><span>Aggressive</span></div>
+      </div>
+    </div>
+    <div class="section-footer">Higher sensitivity activates the effect with smaller tilts.</div>
+  </div>
+
+  <!-- Live data (dimmed until enabled) -->
+  <div class="section dimmed" id="stats">
+    <div class="section-label">Live Sensor Data</div>
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-cell"><div class="stat-lbl">Pitch</div><div class="stat-val" id="v-pitch">—</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Roll</div><div class="stat-val" id="v-roll">—</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Tilt</div><div class="stat-val" id="v-tilt">—</div></div>
+      </div>
+      <div class="dark-row">
+        <div class="dark-head">
+          <span class="lbl">Screen Darkness</span>
+          <span class="val" id="v-dark">0%</span>
+        </div>
+        <div class="dark-track"><div class="dark-fill" id="dark-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:48px"></div>
 </div>
 
 <script>
-  // ── STATE ──
   let running = false;
-  let permissionGranted = false;
-  let motionHandler = null;
+  let granted = false;
+  let handler = null;
+  let smooth  = 0;
 
-  const overlay      = document.getElementById('privacy-overlay');
-  const toggleBtn    = document.getElementById('toggle-btn');
-  const statusDot    = document.getElementById('status-dot');
-  const statusLabel  = document.getElementById('status-label');
-  const lockIcon     = document.getElementById('lock-icon');
-  const ringProgress = document.getElementById('ring-progress');
-  const valPitch     = document.getElementById('val-pitch');
-  const valRoll      = document.getElementById('val-roll');
-  const valDark      = document.getElementById('val-dark');
-  const darkFill     = document.getElementById('darkness-fill');
-  const barPct       = document.getElementById('bar-pct');
-  const sensitivitySlider = document.getElementById('sensitivity');
-  const permScreen   = document.getElementById('permission-screen');
-  const grantBtn     = document.getElementById('grant-btn');
+  const overlay  = document.getElementById('privacy-overlay');
+  const toggle   = document.getElementById('main-toggle');
+  const sens     = document.getElementById('sensitivity');
+  const sensLbl  = document.getElementById('sens-label');
+  const controls = document.getElementById('controls');
+  const stats    = document.getElementById('stats');
+  const vPitch   = document.getElementById('v-pitch');
+  const vRoll    = document.getElementById('v-roll');
+  const vTilt    = document.getElementById('v-tilt');
+  const vDark    = document.getElementById('v-dark');
+  const dFill    = document.getElementById('dark-fill');
+  const permScr  = document.getElementById('perm-screen');
+  const grantBtn = document.getElementById('grant-btn');
 
-  // ── PERMISSION ──
+  // Sensitivity labels
+  const lbls = ['','Very Low','Low','Low','Medium','Medium','High','High','Very High','Max','Max'];
+  sens.addEventListener('input', () => {
+    sensLbl.textContent = lbls[sens.value];
+    sens.style.setProperty('--pct', ((sens.value-1)/9*100).toFixed(1)+'%');
+  });
+  sens.style.setProperty('--pct', '44.4%');
+
+  // Permission
   grantBtn.addEventListener('click', async () => {
-    if (typeof DeviceMotionEvent !== 'undefined' &&
-        typeof DeviceMotionEvent.requestPermission === 'function') {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
       try {
-        const result = await DeviceMotionEvent.requestPermission();
-        if (result === 'granted') {
-          permissionGranted = true;
-          permScreen.classList.add('hidden');
-        } else {
-          grantBtn.textContent = 'Permission Denied — retry';
-        }
-      } catch (e) {
-        grantBtn.textContent = 'Error — try reloading';
-      }
+        const r = await DeviceMotionEvent.requestPermission();
+        if (r === 'granted') { granted = true; permScr.classList.add('hidden'); }
+        else { grantBtn.textContent = 'Permission Denied — Tap to Retry'; }
+      } catch(e) { grantBtn.textContent = 'Error — Try Reloading'; }
     } else {
-      // Android / non-Safari: no permission needed
-      permissionGranted = true;
-      permScreen.classList.add('hidden');
+      granted = true;
+      permScr.classList.add('hidden');
     }
   });
 
-  // ── MOTION LOGIC ──
+  // Main toggle
+  toggle.addEventListener('change', () => {
+    running = toggle.checked;
+    if (running) {
+      startMotion();
+      controls.classList.remove('dimmed');
+      stats.classList.remove('dimmed');
+    } else {
+      stopMotion();
+      controls.classList.add('dimmed');
+      stats.classList.add('dimmed');
+    }
+  });
+
   function startMotion() {
-    motionHandler = (e) => {
+    handler = (e) => {
       const g = e.accelerationIncludingGravity;
-      if (!g) return;
+      if (!g || g.z == null) return;
 
-      // Pitch: forward/back tilt; Roll: side tilt
-      // We use gravity values:
-      //   g.z ≈ -9.8 when flat facing up (direct view)
-      //   g.z → 0 when tilted sideways
-      const pitch = g.y ? (Math.atan2(g.y, Math.sqrt(g.x*g.x + g.z*g.z))).toFixed(2) : 0;
-      const roll  = g.x ? (Math.atan2(g.x, Math.sqrt(g.y*g.y + g.z*g.z))).toFixed(2) : 0;
-      const gz    = g.z ?? 0;
+      const gx = g.x ?? 0, gy = g.y ?? 0, gz = g.z ?? 0;
+      const mag = Math.sqrt(gx*gx + gy*gy + gz*gz) || 9.8;
 
-      // gz close to -9.8 = phone flat / facing you = safe
-      // gz approaches 0 = phone tilted = privacy mode
-      const sens = sensitivitySlider.value; // 1–10
-      // Map gz to darkness: gz=-9.8 → 0%, gz=0 → 100%
-      // Threshold shifts with sensitivity
-      const threshold = -9.8 + (sens * 0.7); // higher sens = activates earlier
-      const rawDark = Math.max(0, Math.min(1, (gz - threshold) / (0 - threshold)));
-      const darkness = rawDark;
-      const darkPct  = Math.round(darkness * 100);
+      // zFraction: 1 = flat facing you, 0 = edge-on
+      const zFrac = Math.abs(gz) / mag;
+      // Tilt angle in degrees from "flat facing you" (0°) to edge (90°)
+      const tiltDeg = Math.acos(Math.min(1, zFrac)) * 180 / Math.PI;
 
-      // Update overlay
-      overlay.style.opacity = darkness.toFixed(3);
+      const pitchDeg = (Math.atan2(gy, Math.sqrt(gx*gx+gz*gz)) * 180/Math.PI).toFixed(1);
+      const rollDeg  = (Math.atan2(gx, Math.sqrt(gy*gy+gz*gz)) * 180/Math.PI).toFixed(1);
 
-      // Update ring (stroke-dashoffset: 283 = 0%, 0 = 100%)
-      const strokeOffset = 283 - (darkness * 283);
-      ringProgress.style.strokeDashoffset = strokeOffset;
+      // Sensitivity 1-10 controls activation window
+      const s = parseInt(sens.value);
+      // startAngle: tilt angle where darkening begins
+      const startAngle = 38 - (s * 3);   // sens=1: 35°, sens=10: 8°
+      // rangeAngle: degrees over which it goes from 0→100%
+      const rangeAngle = 45 - (s * 2.5); // sens=1: 42.5°, sens=10: 20°
 
-      // Color ring
-      if (darkness > 0.5) {
-        ringProgress.classList.remove('safe');
-        lockIcon.textContent = '🔒';
-        statusLabel.textContent = 'Private';
-      } else {
-        ringProgress.classList.add('safe');
-        lockIcon.textContent = '🔓';
-        statusLabel.textContent = 'Visible';
-      }
+      const raw = Math.max(0, Math.min(1, (tiltDeg - startAngle) / rangeAngle));
 
-      // Data cells
-      valPitch.textContent = pitch + ' r';
-      valRoll.textContent  = roll + ' r';
-      valDark.textContent  = darkPct + '%';
-      valDark.className    = 'cell-value' + (darkPct > 50 ? ' alert' : ' safe');
+      // Smooth with lerp (fast response, no jitter)
+      smooth = smooth + (raw - smooth) * 0.18;
 
-      // Bar
-      darkFill.style.width = darkPct + '%';
-      barPct.textContent   = (100 - darkPct) + '%';
+      // Power curve: makes the effect feel gradual at start, decisive at end
+      const eased = Math.pow(smooth, 1.4);
+
+      overlay.style.opacity = eased.toFixed(4);
+
+      const pct = Math.round(eased * 100);
+      vPitch.textContent = pitchDeg + '°';
+      vRoll.textContent  = rollDeg + '°';
+      vTilt.textContent  = tiltDeg.toFixed(1) + '°';
+      vTilt.className    = 'stat-val' + (pct > 55 ? ' warn' : pct < 15 ? ' good' : '');
+      vDark.textContent  = pct + '%';
+      dFill.style.width  = pct + '%';
+      // Slide the gradient color as darkness increases
+      dFill.style.backgroundPosition = (pct * 1.5) + '% 0%';
     };
-
-    window.addEventListener('devicemotion', motionHandler);
+    window.addEventListener('devicemotion', handler, { passive: true });
   }
 
   function stopMotion() {
-    if (motionHandler) {
-      window.removeEventListener('devicemotion', motionHandler);
-      motionHandler = null;
-    }
+    if (handler) { window.removeEventListener('devicemotion', handler); handler = null; }
+    smooth = 0;
     overlay.style.opacity = 0;
-    ringProgress.style.strokeDashoffset = 283;
-    ringProgress.classList.add('safe');
-    lockIcon.textContent = '🔓';
-    statusLabel.textContent = 'Standby';
-    valPitch.textContent = '—';
-    valRoll.textContent  = '—';
-    valDark.textContent  = '0%';
-    valDark.className    = 'cell-value';
-    darkFill.style.width = '0%';
-    barPct.textContent   = '100%';
+    vPitch.textContent = vRoll.textContent = vTilt.textContent = '—';
+    vDark.textContent = '0%';
+    dFill.style.width = '0%';
   }
-
-  // ── TOGGLE ──
-  toggleBtn.addEventListener('click', () => {
-    if (!permissionGranted) return;
-    running = !running;
-    if (running) {
-      startMotion();
-      toggleBtn.textContent = '⏹ Stop Demo';
-      toggleBtn.classList.add('running');
-      statusDot.classList.add('active');
-    } else {
-      stopMotion();
-      toggleBtn.textContent = '▶ Start Demo';
-      toggleBtn.classList.remove('running');
-      statusDot.classList.remove('active');
-    }
-  });
 </script>
 </body>
 </html>
