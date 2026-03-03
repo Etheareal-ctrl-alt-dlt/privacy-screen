@@ -13,7 +13,6 @@
   :root {
     --bg: #f2f2f7;
     --card: #ffffff;
-    --border: rgba(0,0,0,0.08);
     --text: #000000;
     --subtext: #3c3c43;
     --muted: #8e8e93;
@@ -30,12 +29,10 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* OVERLAY */
   #privacy-overlay {
     position: fixed; inset: 0;
     background: #000; opacity: 0;
     pointer-events: none; z-index: 9999;
-    transition: opacity 0.04s linear;
     will-change: opacity;
   }
 
@@ -45,7 +42,6 @@
     padding-bottom: env(safe-area-inset-bottom, 34px);
   }
 
-  /* NAV */
   .nav {
     display: flex; align-items: center; justify-content: center;
     padding: 14px 20px 10px; position: relative;
@@ -59,7 +55,6 @@
   }
   .nav-back svg { width: 9px; height: 15px; }
 
-  /* SECTIONS */
   .section { margin: 24px 16px 0; }
   .section-label {
     font-size: 13px; color: var(--muted);
@@ -71,7 +66,6 @@
     line-height: 1.5; padding: 8px 4px 0;
   }
 
-  /* CARD */
   .card {
     background: var(--card);
     border-radius: 12px;
@@ -79,7 +73,6 @@
     overflow: hidden;
   }
 
-  /* PREVIEW */
   .preview-card {
     background: var(--card);
     border-radius: 12px;
@@ -90,8 +83,7 @@
   }
   .p-icon {
     width: 64px; height: 64px;
-    background: var(--blue);
-    border-radius: 16px;
+    background: var(--blue); border-radius: 16px;
     display: flex; align-items: center; justify-content: center;
     margin-bottom: 6px;
     box-shadow: 0 4px 16px rgba(0,122,255,0.28);
@@ -100,7 +92,6 @@
   .p-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
   .p-sub { font-size: 14px; color: var(--muted); line-height: 1.55; max-width: 260px; }
 
-  /* ROW */
   .row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 13px 16px; min-height: 44px; position: relative;
@@ -111,6 +102,7 @@
     height: 0.5px; background: var(--separator);
   }
   .row-label { font-size: 17px; }
+  .row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   /* iOS TOGGLE */
   .ios-toggle { position: relative; width: 51px; height: 31px; flex-shrink: 0; cursor: pointer; }
@@ -155,8 +147,67 @@
   }
   .slider-ends {
     display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--muted); letter-spacing: 0.02em;
+    font-size: 11px; color: var(--muted);
     margin-top: -4px;
+  }
+
+  /* ROLL VISUALIZER */
+  .roll-viz-wrap {
+    padding: 18px 16px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    position: relative;
+  }
+  .roll-viz-wrap::before {
+    content: ''; position: absolute;
+    top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--separator);
+  }
+  .roll-label-row {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+  }
+  .roll-label-row .lbl { font-size: 15px; color: var(--subtext); }
+  .roll-label-row .val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Bubble level style indicator */
+  .level-track {
+    width: 100%; height: 36px;
+    background: #f2f2f7;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--separator);
+  }
+  /* Red zones on left and right */
+  .level-track::before, .level-track::after {
+    content: ''; position: absolute;
+    top: 0; bottom: 0; width: 28%;
+    background: rgba(255,59,48,0.12);
+  }
+  .level-track::before { left: 0; border-radius: 99px 0 0 99px; }
+  .level-track::after  { right: 0; border-radius: 0 99px 99px 0; }
+  /* Center safe zone indicator */
+  .level-center {
+    position: absolute; top: 6px; bottom: 6px;
+    left: 50%; transform: translateX(-50%);
+    width: 18%; background: rgba(52,199,89,0.15);
+    border-radius: 99px; border: 1px solid rgba(52,199,89,0.3);
+  }
+  /* The bubble */
+  .level-bubble {
+    position: absolute; top: 50%;
+    width: 28px; height: 28px;
+    background: var(--blue);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    transition: left 0.05s linear, background 0.2s;
+    box-shadow: 0 2px 8px rgba(0,122,255,0.4);
+  }
+  .level-bubble.tilted { background: var(--red); box-shadow: 0 2px 8px rgba(255,59,48,0.4); }
+
+  .level-hints {
+    width: 100%; display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); margin-top: -4px;
   }
 
   /* STATS */
@@ -170,8 +221,7 @@
   .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
   .stat-val {
     font-size: 19px; font-weight: 600; letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    transition: color 0.2s;
+    font-variant-numeric: tabular-nums; transition: color 0.2s;
   }
   .stat-val.good { color: var(--green); }
   .stat-val.warn { color: var(--red); }
@@ -190,25 +240,20 @@
   .dark-fill {
     height: 100%; width: 0%;
     background: linear-gradient(90deg, var(--green), #ffcc00 50%, var(--red));
-    background-size: 200% 100%;
-    background-position: 0% 0%;
-    border-radius: 99px;
-    transition: width 0.04s linear;
+    background-size: 200% 100%; background-position: 0% 0%;
+    border-radius: 99px; transition: width 0.04s linear;
   }
 
   /* PERMISSION */
   #perm-screen {
-    position: fixed; inset: 0;
-    background: var(--bg);
+    position: fixed; inset: 0; background: var(--bg);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 40px 32px; text-align: center; z-index: 200; gap: 12px;
   }
   .perm-icon {
-    width: 88px; height: 88px;
-    background: var(--blue); border-radius: 22px;
+    width: 88px; height: 88px; background: var(--blue); border-radius: 22px;
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 8px;
-    box-shadow: 0 8px 28px rgba(0,122,255,0.32);
+    margin-bottom: 8px; box-shadow: 0 8px 28px rgba(0,122,255,0.32);
   }
   .perm-icon svg { width: 44px; height: 44px; fill: white; }
   #perm-screen h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
@@ -218,8 +263,7 @@
     padding: 16px; border-radius: 14px; border: none;
     background: var(--blue); color: white;
     font-family: inherit; font-size: 17px; font-weight: 600;
-    cursor: pointer; letter-spacing: -0.01em;
-    box-shadow: 0 4px 18px rgba(0,122,255,0.35);
+    cursor: pointer; box-shadow: 0 4px 18px rgba(0,122,255,0.35);
     transition: opacity 0.15s, transform 0.15s;
   }
   #grant-btn:active { opacity: 0.8; transform: scale(0.98); }
@@ -232,17 +276,15 @@
 
 <div id="privacy-overlay"></div>
 
-<!-- Permission -->
 <div id="perm-screen">
   <div class="perm-icon">
     <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
   </div>
   <h2>Privacy Screen</h2>
-  <p>Uses your gyroscope to automatically dim the screen when someone views it from an angle.</p>
+  <p>Uses your gyroscope to dim the screen when someone views it from the side. Tilting up and down has no effect.</p>
   <button id="grant-btn">Allow Motion Access</button>
 </div>
 
-<!-- App -->
 <div id="app">
   <div class="nav">
     <a class="nav-back" href="#">
@@ -252,7 +294,6 @@
     <span class="nav-title">Privacy Screen</span>
   </div>
 
-  <!-- Preview -->
   <div class="section">
     <div class="preview-card">
       <div class="p-icon">
@@ -263,11 +304,13 @@
     </div>
   </div>
 
-  <!-- Toggle -->
   <div class="section">
     <div class="card">
       <div class="row">
-        <span class="row-label">Enable Privacy Screen</span>
+        <div>
+          <div class="row-label">Enable Privacy Screen</div>
+          <div class="row-sub">Dims when tilted left or right</div>
+        </div>
         <label class="ios-toggle">
           <input type="checkbox" id="main-toggle">
           <div class="ios-track"></div>
@@ -275,10 +318,9 @@
         </label>
       </div>
     </div>
-    <div class="section-footer">When enabled, the screen dims automatically when you look away or tilt your device.</div>
+    <div class="section-footer">Tilting your phone up or down will not affect the screen — only side-to-side rotation.</div>
   </div>
 
-  <!-- Sensitivity (dimmed until enabled) -->
   <div class="section dimmed" id="controls">
     <div class="card">
       <div class="slider-row">
@@ -290,17 +332,29 @@
         <div class="slider-ends"><span>Subtle</span><span>Aggressive</span></div>
       </div>
     </div>
-    <div class="section-footer">Higher sensitivity activates the effect with smaller tilts.</div>
+    <div class="section-footer">Higher sensitivity activates with smaller left/right tilts.</div>
   </div>
 
-  <!-- Live data (dimmed until enabled) -->
   <div class="section dimmed" id="stats">
     <div class="section-label">Live Sensor Data</div>
     <div class="card">
+      <!-- Bubble level -->
+      <div class="roll-viz-wrap">
+        <div class="roll-label-row">
+          <span class="lbl">Left / Right Tilt</span>
+          <span class="val" id="v-roll-deg">0.0°</span>
+        </div>
+        <div class="level-track">
+          <div class="level-center"></div>
+          <div class="level-bubble" id="bubble"></div>
+        </div>
+        <div class="level-hints"><span>← Left</span><span>Center</span><span>Right →</span></div>
+      </div>
+
       <div class="stats-grid">
-        <div class="stat-cell"><div class="stat-lbl">Pitch</div><div class="stat-val" id="v-pitch">—</div></div>
         <div class="stat-cell"><div class="stat-lbl">Roll</div><div class="stat-val" id="v-roll">—</div></div>
-        <div class="stat-cell"><div class="stat-lbl">Tilt</div><div class="stat-val" id="v-tilt">—</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Pitch</div><div class="stat-val" id="v-pitch">—</div></div>
+        <div class="stat-cell"><div class="stat-lbl">Dark</div><div class="stat-val" id="v-tilt">0%</div></div>
       </div>
       <div class="dark-row">
         <div class="dark-head">
@@ -327,15 +381,16 @@
   const sensLbl  = document.getElementById('sens-label');
   const controls = document.getElementById('controls');
   const stats    = document.getElementById('stats');
-  const vPitch   = document.getElementById('v-pitch');
   const vRoll    = document.getElementById('v-roll');
+  const vRollDeg = document.getElementById('v-roll-deg');
+  const vPitch   = document.getElementById('v-pitch');
   const vTilt    = document.getElementById('v-tilt');
   const vDark    = document.getElementById('v-dark');
   const dFill    = document.getElementById('dark-fill');
+  const bubble   = document.getElementById('bubble');
   const permScr  = document.getElementById('perm-screen');
   const grantBtn = document.getElementById('grant-btn');
 
-  // Sensitivity labels
   const lbls = ['','Very Low','Low','Low','Medium','Medium','High','High','Very High','Max','Max'];
   sens.addEventListener('input', () => {
     sensLbl.textContent = lbls[sens.value];
@@ -343,7 +398,6 @@
   });
   sens.style.setProperty('--pct', '44.4%');
 
-  // Permission
   grantBtn.addEventListener('click', async () => {
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
       try {
@@ -357,7 +411,6 @@
     }
   });
 
-  // Main toggle
   toggle.addEventListener('change', () => {
     running = toggle.checked;
     if (running) {
@@ -374,45 +427,54 @@
   function startMotion() {
     handler = (e) => {
       const g = e.accelerationIncludingGravity;
-      if (!g || g.z == null) return;
+      if (!g || g.x == null) return;
 
-      const gx = g.x ?? 0, gy = g.y ?? 0, gz = g.z ?? 0;
-      const mag = Math.sqrt(gx*gx + gy*gy + gz*gz) || 9.8;
+      const gx = g.x ?? 0;
+      const gy = g.y ?? 0;
+      const gz = g.z ?? 0;
 
-      // zFraction: 1 = flat facing you, 0 = edge-on
-      const zFrac = Math.abs(gz) / mag;
-      // Tilt angle in degrees from "flat facing you" (0°) to edge (90°)
-      const tiltDeg = Math.acos(Math.min(1, zFrac)) * 180 / Math.PI;
+      // ── ROLL ONLY (left/right tilt) ──
+      // Roll = angle of X-axis relative to the ground plane
+      // When phone is upright and flat: gx≈0 (no roll), gz≈0, gy≈-9.8
+      // Rolling left/right increases |gx|
+      // We compute roll using atan2(gx, sqrt(gy²+gz²))
+      const rollRad = Math.atan2(gx, Math.sqrt(gy * gy + gz * gz));
+      const rollDeg = rollRad * 180 / Math.PI; // negative = left, positive = right
+      const absRoll = Math.abs(rollDeg);
 
-      const pitchDeg = (Math.atan2(gy, Math.sqrt(gx*gx+gz*gz)) * 180/Math.PI).toFixed(1);
-      const rollDeg  = (Math.atan2(gx, Math.sqrt(gy*gy+gz*gz)) * 180/Math.PI).toFixed(1);
+      // Pitch for display only (up/down — does NOT affect darkness)
+      const pitchRad = Math.atan2(-gz, gy);
+      const pitchDeg = (pitchRad * 180 / Math.PI).toFixed(1);
 
-      // Sensitivity 1-10 controls activation window
+      // Sensitivity maps 1-10 to activation window
       const s = parseInt(sens.value);
-      // startAngle: tilt angle where darkening begins
-      const startAngle = 38 - (s * 3);   // sens=1: 35°, sens=10: 8°
-      // rangeAngle: degrees over which it goes from 0→100%
-      const rangeAngle = 45 - (s * 2.5); // sens=1: 42.5°, sens=10: 20°
+      const startAngle = 30 - (s * 2.5); // sens=1:27.5°, sens=10:5°
+      const rangeAngle = 40 - (s * 2);   // sens=1:38°, sens=10:20°
 
-      const raw = Math.max(0, Math.min(1, (tiltDeg - startAngle) / rangeAngle));
+      const raw = Math.max(0, Math.min(1, (absRoll - startAngle) / rangeAngle));
 
-      // Smooth with lerp (fast response, no jitter)
+      // Smooth
       smooth = smooth + (raw - smooth) * 0.18;
-
-      // Power curve: makes the effect feel gradual at start, decisive at end
       const eased = Math.pow(smooth, 1.4);
 
       overlay.style.opacity = eased.toFixed(4);
 
       const pct = Math.round(eased * 100);
-      vPitch.textContent = pitchDeg + '°';
-      vRoll.textContent  = rollDeg + '°';
-      vTilt.textContent  = tiltDeg.toFixed(1) + '°';
-      vTilt.className    = 'stat-val' + (pct > 55 ? ' warn' : pct < 15 ? ' good' : '');
-      vDark.textContent  = pct + '%';
-      dFill.style.width  = pct + '%';
-      // Slide the gradient color as darkness increases
+
+      // UI
+      vRoll.textContent    = rollDeg.toFixed(1) + '°';
+      vRollDeg.textContent = rollDeg.toFixed(1) + '°';
+      vPitch.textContent   = pitchDeg + '°';
+      vTilt.textContent    = pct + '%';
+      vTilt.className      = 'stat-val' + (pct > 55 ? ' warn' : pct < 15 ? ' good' : '');
+      vDark.textContent    = pct + '%';
+      dFill.style.width    = pct + '%';
       dFill.style.backgroundPosition = (pct * 1.5) + '% 0%';
+
+      // Bubble: map rollDeg (-90° to +90°) → left% (10% to 90%)
+      const bubblePct = Math.max(8, Math.min(92, 50 + (rollDeg / 90) * 42));
+      bubble.style.left = bubblePct + '%';
+      bubble.className  = 'level-bubble' + (absRoll > (startAngle + 5) ? ' tilted' : '');
     };
     window.addEventListener('devicemotion', handler, { passive: true });
   }
@@ -421,9 +483,13 @@
     if (handler) { window.removeEventListener('devicemotion', handler); handler = null; }
     smooth = 0;
     overlay.style.opacity = 0;
-    vPitch.textContent = vRoll.textContent = vTilt.textContent = '—';
+    vRoll.textContent = vPitch.textContent = '—';
+    vRollDeg.textContent = '0.0°';
+    vTilt.textContent = '0%'; vTilt.className = 'stat-val';
     vDark.textContent = '0%';
     dFill.style.width = '0%';
+    bubble.style.left = '50%';
+    bubble.className = 'level-bubble';
   }
 </script>
 </body>
